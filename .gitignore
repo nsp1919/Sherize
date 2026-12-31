@@ -1,0 +1,56 @@
+# Environment Variables
+*.env
+.env.*
+.env
+
+# Agent Specific
+.agent
+.agents
+plans/
+analyze_results.txt
+skill2-results.txt
+skills-lock.json
+
+# IDE / System
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Dependencies / Build Output (Recursive safety net)
+node_modules/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.firebase/
+.gradle_home/
+
+# Logs and reports
+*.log
+*_report.txt
+*_results.txt
+functions_list*.txt
+signing_*.txt
+
+# Firebase debug logs
+firebase-debug.log
+
+# Scratch / one-off scripts (may contain sensitive logic)
+scratch/
+
+# Firebase service account keys — NEVER commit these
+serviceAccountKey.json
+**/serviceAccountKey.json
+service-account.json
+**/service-account*.json
+
+# Android specific in root status
+**/android/signing_*.txt
+
+!.env.example
+!.env.local.example
+.env*backup*
+*.jks
+*.keystore
+key.properties

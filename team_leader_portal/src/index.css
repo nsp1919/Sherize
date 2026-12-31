@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Manrope', sans-serif;
+  color: #202722;
+  background: #eef0eb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #fbfcf8;
+  --paper-raised: #ffffff;
+  --canvas: #eef0eb;
+  --ink: #202722;
+  --ink-soft: #606a62;
+  --ink-faint: #626d65;
+  --rule: rgba(40, 53, 44, 0.13);
+  --rule-strong: rgba(40, 53, 44, 0.22);
+  --safety: #b8ef62;
+  --safety-dark: #294a20;
+  --amber: #f2b84b;
+  --danger: #b83d31;
+  --base-unit: 4px;
+}
+
+* { box-sizing: border-box; letter-spacing: 0; }
+body { margin: 0; min-width: 0; min-height: 100vh; }
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(93, 143, 50, 0.3); outline-offset: 2px; }

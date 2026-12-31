@@ -1,0 +1,318 @@
+.firebase-data-page {
+    min-height: 100vh;
+    padding: 32px;
+    color: #172033;
+}
+
+.firebase-data-header,
+.firebase-data-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.firebase-data-header {
+    margin-bottom: 28px;
+}
+
+.firebase-data-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #6258d9;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.firebase-data-header h1 {
+    margin: 8px 0 5px;
+    font-size: 28px;
+}
+
+.firebase-data-header p {
+    color: #667085;
+    font-size: 14px;
+}
+
+.firebase-data-refresh,
+.firebase-data-view {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #dfe3ec;
+    border-radius: 9px;
+    background: white;
+    color: #344054;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.firebase-data-refresh {
+    padding: 10px 14px;
+}
+
+.firebase-data-refresh:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.firebase-data-toolbar {
+    margin-bottom: 14px;
+    padding: 14px;
+    border: 1px solid #e6e9f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.firebase-data-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.firebase-data-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #667085;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.firebase-data-tabs button.selected {
+    background: #f0efff;
+    color: #5146c8;
+}
+
+.firebase-data-tabs button span {
+    min-width: 22px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    background: #f0f2f6;
+    color: #667085;
+    font-size: 11px;
+    text-align: center;
+}
+
+.firebase-data-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: min(320px, 100%);
+    padding: 9px 11px;
+    border: 1px solid #e3e6ed;
+    border-radius: 8px;
+    color: #98a2b3;
+}
+
+.firebase-data-search input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    color: #172033;
+    font: inherit;
+    font-size: 13px;
+}
+
+.firebase-data-table-wrap {
+    overflow: hidden;
+    border: 1px solid #e6e9f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.firebase-data-result-count {
+    padding: 14px 18px;
+    color: #667085;
+    font-size: 12px;
+}
+
+.firebase-data-scroll {
+    overflow-x: auto;
+}
+
+.firebase-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.firebase-data-table th {
+    padding: 12px 18px;
+    border-top: 1px solid #eef0f4;
+    border-bottom: 1px solid #eef0f4;
+    background: #fafbfc;
+    color: #667085;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+}
+
+.firebase-data-table td {
+    max-width: 300px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0f1f4;
+    color: #475467;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.firebase-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.firebase-data-table td strong,
+.firebase-data-table td small {
+    display: block;
+}
+
+.firebase-data-table td strong {
+    color: #172033;
+    font-weight: 600;
+}
+
+.firebase-data-table td small {
+    margin-top: 4px;
+    color: #98a2b3;
+    font-size: 11px;
+}
+
+.firebase-data-view {
+    padding: 7px 10px;
+    color: #5146c8;
+    font-size: 12px;
+}
+
+.firebase-data-message {
+    padding: 40px 20px;
+    border: 1px solid #e6e9f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #667085;
+    font-size: 14px;
+    text-align: center;
+}
+
+.firebase-data-message.error {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-color: #f3c7c7;
+    color: #9c2c2c;
+}
+
+.firebase-data-overlay {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(16 24 40 / 55%);
+}
+
+.firebase-data-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: min(82vh, 900px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 24px 70px rgb(16 24 40 / 28%);
+}
+
+.firebase-data-dialog header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #eaecf0;
+}
+
+.firebase-data-dialog header span {
+    color: #667085;
+    font-size: 12px;
+}
+
+.firebase-data-dialog h2 {
+    margin-top: 4px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.firebase-data-dialog header button {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #667085;
+    cursor: pointer;
+}
+
+.firebase-data-dialog pre {
+    overflow: auto;
+    padding: 20px 22px;
+    color: #344054;
+    font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.is-spinning {
+    animation: firebase-data-spin 1s linear infinite;
+}
+
+@keyframes firebase-data-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 720px) {
+    .firebase-data-page {
+        padding: 20px 14px;
+    }
+
+    .firebase-data-header,
+    .firebase-data-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .firebase-data-header h1 {
+        font-size: 24px;
+    }
+
+    .firebase-data-refresh {
+        align-self: flex-start;
+    }
+
+    .firebase-data-toolbar {
+        gap: 12px;
+    }
+
+    .firebase-data-search {
+        width: 100%;
+    }
+}

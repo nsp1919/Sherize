@@ -1,0 +1,3 @@
+{
+  "//": "Firestore rules are managed canonically from human_bpo/firestore.rules. Do NOT add a 'firestore' block here — it targets the same project (sherize-bpo) and would overwrite the canonical security rules."
+}

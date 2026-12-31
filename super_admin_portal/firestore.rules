@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getRole() {
+      return isAuthenticated() ? getUserDoc().data.get('role', null) : null;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() && (getRole() == 'super_admin' || getRole() == 'admin');
+    }
+
+    function isAnyAdmin() {
+      let role = getRole();
+      return isAuthenticated() && (
+        role == 'super_admin' ||
+        role == 'admin' ||
+        role == 'task_review_admin' ||
+        role == 'kyc_admin'
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ─── Users Collection ────────────────────────────────────────────
+    // PRIVACY: A worker's full profile (name, email, phone, KYC, bank, etc.)
+    // is private. It may be read ONLY by the owner or a super admin
+    // (role 'admin' / 'super_admin'). Delegated sub-admins (task_review_admin,
+    // kyc_admin) and everyone else are denied — peers only ever reference the
+    // document ID (profile ID), never the personal details.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isSuperAdmin();
+
+      // Workers create their own doc on signup; admins can create any user doc
+      allow create: if isOwner(userId) || isAnyAdmin();
+
+      // Workers update their own doc (not protected fields)
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['role', 'earnings', 'totalEarnings', 'walletBalance', 'uid']);
+
+      // Super/any admin can update any user (KYC, status, role assignment)
+      allow update: if isAnyAdmin();
+
+      // Deletion only by super admin
+      allow delete: if isSuperAdmin();
+    }
+
+    // ─── Campaigns Collection ────────────────────────────────────────
+    match /campaigns/{campaignId} {
+      allow read, write: if isAnyAdmin();
+      // Workers can read active campaigns
+      allow read: if isAuthenticated() && resource.data.get('status', '') == 'active';
+    }
+
+    // ─── Tasks Collection ────────────────────────────────────────────
+    match /tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow create, delete: if isAnyAdmin();
+      // Admins can update anything; workers can only increment acceptedCount when accepting
+      allow update: if isAnyAdmin() ||
+        (isAuthenticated() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acceptedCount']));
+
+      match /leads/{leadId} {
+        allow read: if isAuthenticated();
+        allow write: if isAnyAdmin();
+      }
+    }
+
+    // ─── Task Submissions ────────────────────────────────────────────
+    match /task_submissions/{submissionId} {
+      allow read: if isAnyAdmin();
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAnyAdmin();
+    }
+
+    // ─── Task Assignments ────────────────────────────────────────────
+    match /task_assignments/{assignmentId} {
+      allow read: if isAuthenticated() &&
+        (resource == null || resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow delete: if isAnyAdmin();
+    }
+
+    // ─── Platform Settings ───────────────────────────────────────────
+    // Any authenticated user can read (for maintenance mode, announcements)
+    // Only super admin can write
+    match /platform_settings/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    // ─── Admins Collection (legacy) ──────────────────────────────────
+    match /admins/{adminId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // ─── Earnings & Wallets ──────────────────────────────────────────
+    match /earnings_pending/{docId} {
+      allow read: if isAnyAdmin();
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAnyAdmin();
+    }
+
+    match /earnings_history/{docId} {
+      allow read: if isAnyAdmin();
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow write: if isAnyAdmin();
+    }
+
+    match /withdraw_requests/{docId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAnyAdmin();
+    }
+
+    match /payout_history/{docId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow write: if isAnyAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow write: if false; // Cloud Functions only
+    }
+
+    // ─── Calls & Call Logs ───────────────────────────────────────────
+    match /calls/{callId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow delete: if isAnyAdmin();
+    }
+
+    match /call_logs/{callLogId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow write: if false; // Cloud Functions only
+    }
+
+    // ─── Notifications ───────────────────────────────────────────────
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.userId;
+      allow read: if isAnyAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow create, delete: if false; // Cloud Functions only
+    }
+
+    // ─── Support, FAQs, Misc ─────────────────────────────────────────
+    match /support_requests/{requestId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAnyAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAnyAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow read: if isAuthenticated();
+      allow write: if isAnyAdmin();
+    }
+
+    match /error_logs/{logId} {
+      allow create: if isAuthenticated();
+      allow read, update, delete: if isAnyAdmin();
+    }
+
+    match /campaign_leads/{leadId} {
+      allow read, write: if isAnyAdmin();
+      allow read: if isAuthenticated() && (
+        resource.data.status == 'pending' ||
+        resource.data.assignedTo == request.auth.uid
+      );
+      allow update: if isAuthenticated() && (
+        resource.data.assignedTo == request.auth.uid ||
+        resource.data.status == 'pending'
+      );
+    }
+
+    match /lead_uploads/{uploadId} {
+      allow read, write: if isAnyAdmin();
+    }
+
+    match /worker_wallets/{userId} {
+      allow read: if isOwner(userId) || isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /client_wallets/{clientId} {
+      allow read: if isOwner(clientId) || isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /platform_earnings/{docId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    // ─── Catch-all deny ──────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

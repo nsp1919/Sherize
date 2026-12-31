@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ──────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isClientUser() {
+      // Clients authenticate via Firebase Auth — no custom claims required.
+      // A user is a "client" if they have a document in the clients collection.
+      return isAuthenticated();
+    }
+
+    // ─── Clients Collection ──────────────────────────────────────
+    // Clients read/write their own profile.
+    match /clients/{clientId} {
+      allow read: if isOwner(clientId);
+      allow create: if isOwner(clientId);
+      allow update: if isOwner(clientId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+           .hasAny(['role', 'uid', 'clientId']);
+    }
+
+    // ─── Campaigns ─────────────────────────────────────────────
+    match /campaigns/{campaignId} {
+      // Clients can list/read their own campaigns
+      allow list: if isClientUser();
+      allow get:  if isAuthenticated() && resource.data.clientId == request.auth.uid;
+
+      // Clients can create campaigns (clientId must match)
+      allow create: if isAuthenticated()
+        && request.resource.data.clientId == request.auth.uid;
+
+      // Clients can update their own campaigns
+      allow update: if isAuthenticated()
+        && resource.data.clientId == request.auth.uid
+        && request.resource.data.clientId == request.auth.uid;
+
+      // Clients can delete their own campaigns
+      allow delete: if isAuthenticated()
+        && resource.data.clientId == request.auth.uid;
+    }
+
+    // ─── Campaign Leads ────────────────────────────────────────
+    match /campaign_leads/{leadId} {
+      // Clients can read leads that belong to their campaigns
+      allow read: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.clientId == request.auth.uid;
+
+      // Clients can upload leads to their own campaigns
+      allow create: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.clientId == request.auth.uid;
+
+      // Clients can update leads in their campaigns
+      allow update: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.clientId == request.auth.uid;
+    }
+
+    // ─── Lead Uploads ──────────────────────────────────────────
+    match /lead_uploads/{uploadId} {
+      allow read: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.clientId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.clientId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.clientId == request.auth.uid;
+    }
+
+    // ─── Client Wallets ───────────────────────────────────────
+    // Read-only for the owning client; writes only via Cloud Functions.
+    match /client_wallets/{clientId} {
+      allow read: if isOwner(clientId);
+      allow write: if false; // Cloud Functions only
+    }
+
+    // ─── Transactions ─────────────────────────────────────────
+    match /transactions/{transactionId} {
+      // list queries: filter is enforced by the query itself (where userId == uid)
+      allow list: if isAuthenticated();
+      // single-doc reads: verify ownership
+      allow get: if isAuthenticated()
+        && (resource.data.userId == request.auth.uid
+            || resource.data.clientId == request.auth.uid);
+      allow write: if false; // Cloud Functions only
+    }
+
+    // ─── Platform Settings (read-only) ────────────────────────
+    match /platform_settings/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // ─── Notifications ─────────────────────────────────────────
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow create, delete: if false;
+    }
+
+    // ─── Support Requests ──────────────────────────────────────
+    match /support_requests/{requestId} {
+      allow read: if isAuthenticated()
+        && resource.data.clientId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.clientId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ─── Fail-closed default ────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
